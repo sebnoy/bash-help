@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bash-help</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav aria-label="Mode">
+    <button type="button" id="tab-build" aria-pressed="true">Construire</button>
+    <button type="button" id="tab-explain" aria-pressed="false">Taper / Expliquer</button>
+    <button type="button" id="tab-favorites" aria-pressed="false">Favoris</button>
+    <button type="button" id="tab-help" aria-pressed="false">Aide</button>
+    <button type="button" id="lang"></button>
+  </nav>
+
+  <main id="build">
+    <section id="picker">
+      <input type="search" id="search" placeholder="Que voulez-vous faire ? (copier, chercher…)" aria-label="Chercher une commande">
+      <div id="list"></div>
+    </section>
+    <section id="form" hidden></section>
+  </main>
+
+  <main id="explain" hidden>
+    <label for="source">Tapez, collez ou glissez une commande</label>
+    <textarea id="source" rows="3" spellcheck="false" autocapitalize="off" placeholder="tar -xzf archive.tar.gz"></textarea>
+    <div id="suggest" hidden></div>
+    <div id="result" aria-live="polite"></div>
+  </main>
+
+  <main id="favorites" hidden></main>
+  <main id="help" hidden></main>
+
+  <div id="drop" hidden>Déposez la commande pour l'expliquer</div>
+
+  <script src="src/en.js"></script>
+  <script src="src/i18n.js"></script>
+  <script src="src/commands.js"></script>
+  <script src="src/linux.js"></script>
+  <script src="src/dev.js"></script>
+  <script src="src/manual.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/recipes.js"></script>
+  <script src="src/help.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

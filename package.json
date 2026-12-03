@@ -1,0 +1,16 @@
+{
+  "name": "bash-help",
+  "version": "0.4.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "author": "Sébastien N. <contact@cypherlux.com>",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "licenses": "node licenses.js"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

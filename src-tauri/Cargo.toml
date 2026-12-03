@@ -1,0 +1,21 @@
+[package]
+name = "bash-help"
+version = "0.4.0"
+authors = ["Sébastien N. <contact@cypherlux.com>"]
+license-file = "../LICENSE.md"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+
+[profile.release]
+lto = true
+opt-level = "s"
+strip = true
