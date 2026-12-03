@@ -20,7 +20,18 @@ L'application ajoute deux fonctions que la page web n'a pas :
 - **Manuels** : les commandes absentes de la base sont expliquées avec les manuels installés sur l'ordinateur.
 - **Raccourci clavier** (GNOME) : sélectionnez une commande dans le terminal, puis appuyez sur Super+B. À activer dans « Aide ».
 
-## Essayer sans compiler
+## Installer
+
+Pour Ubuntu 22.04 ou plus récent, ou Debian 12 ou plus récente, sur PC 64 bits :
+
+1. Téléchargez le fichier `.deb` de la [dernière version](https://github.com/sebnoy/bash-help/releases/latest).
+2. Dans le dossier de téléchargement, lancez :
+
+```bash
+sudo apt install ./bash-help_*_amd64.deb
+```
+
+## Essayer sans installer
 
 Ouvrez `index.html` dans un navigateur.
 

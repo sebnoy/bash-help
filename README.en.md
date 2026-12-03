@@ -22,7 +22,18 @@ The application adds two features that the web page does not have:
 
 The interface starts in French: click “English” at the top right to switch.
 
-## Try it without compiling
+## Install
+
+For Ubuntu 22.04 or later, or Debian 12 or later, on a 64-bit PC:
+
+1. Download the `.deb` file from the [latest release](https://github.com/sebnoy/bash-help/releases/latest).
+2. In the download folder, run:
+
+```bash
+sudo apt install ./bash-help_*_amd64.deb
+```
+
+## Try it without installing
 
 Open `index.html` in a browser.
 
