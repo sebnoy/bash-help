@@ -1,3 +1,5 @@
+**Français** | [English](README.en.md)
+
 # bash-help
 
 bash-help aide à écrire et à comprendre des commandes Linux, en français ou en anglais.
