@@ -5,8 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const cargo = (...args) => execFileSync('cargo', args, { cwd: 'src-tauri', encoding: 'utf8', maxBuffer: 1e9, stdio: ['ignore', 'pipe', 'ignore'] });
-const used = new Set(cargo('tree', '-e', 'normal', '--target', 'x86_64-unknown-linux-gnu', '--prefix', 'none', '-f', '{p}')
-  .split('\n').map((l) => l.split(' ').slice(0, 2).join(' ').replace(' v', ' ')).filter(Boolean));
+// Composants du .deb Linux et de l'exe Windows : la même page sert aux deux.
+const used = new Set(['x86_64-unknown-linux-gnu', 'x86_64-pc-windows-msvc'].flatMap((target) => cargo('tree', '-e', 'normal', '--target', target, '--prefix', 'none', '-f', '{p}')
+  .split('\n').map((l) => l.split(' ').slice(0, 2).join(' ').replace(' v', ' ')).filter(Boolean)));
 const crates = JSON.parse(cargo('metadata', '--format-version', '1')).packages
   .filter((p) => p.name !== 'bash-help' && used.has(`${p.name} ${p.version}`));
 

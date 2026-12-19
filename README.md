@@ -15,7 +15,7 @@ Il fonctionne sans internet et sans intelligence artificielle, et ne lance jamai
 - **Favoris** : enregistrez vos commandes, avec des champs à remplir comme `ssh marie@{{serveur}}`.
 - **Alertes** : les commandes risquées sont signalées. L'absence d'alerte ne garantit pas qu'une commande est sans danger.
 
-L'application ajoute deux fonctions que la page web n'a pas :
+L'application Linux ajoute deux fonctions que la page web n'a pas :
 
 - **Manuels** : les commandes absentes de la base sont expliquées avec les manuels installés sur l'ordinateur.
 - **Raccourci clavier** (GNOME) : sélectionnez une commande dans le terminal, puis appuyez sur Super+B. À activer dans « Aide ».
@@ -30,6 +30,12 @@ Pour Ubuntu 22.04 ou plus récent, ou Debian 12 ou plus récente, sur PC 64 bits
 ```bash
 sudo apt install ./bash-help_*_amd64.deb
 ```
+
+### Windows
+
+Un exe portable est aussi proposé, pour Windows 10 ou 11 en 64 bits : téléchargez `bash-help-<version>.exe` de la [dernière version](https://github.com/sebnoy/bash-help/releases/latest) et lancez-le, sans installation.
+Il aide à écrire des commandes **Linux**, à lancer dans WSL ou sur un serveur Linux par SSH (pas de commandes PowerShell).
+Il n'a ni les manuels ni le raccourci clavier. L'exe n'est pas signé : au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » ; cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Vérifiez d'abord son empreinte avec le fichier `SHA256SUMS` de la version.
 
 ## Essayer sans installer
 
@@ -62,6 +68,17 @@ Le paquet est créé dans `src-tauri/target/release/bundle/deb/`. Pour l'install
 
 ```bash
 sudo apt install ./src-tauri/target/release/bundle/deb/bash-help_*.deb
+```
+
+### Paquets d'une version (.deb et exe Windows)
+
+Depuis Linux, `./compiler.sh` lance les tests, puis crée le `.deb`, l'exe Windows et leurs empreintes dans `livraison/` (`./compiler.sh linux` ou `./compiler.sh windows` pour un seul des deux).
+L'exe est compilé pour la cible `x86_64-pc-windows-msvc` avec [cargo-xwin](https://github.com/rust-cross/cargo-xwin) :
+
+```bash
+rustup target add x86_64-pc-windows-msvc
+cargo install --locked cargo-xwin
+sudo apt install clang lld llvm
 ```
 
 ### Développement

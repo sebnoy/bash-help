@@ -24,6 +24,7 @@ module.exports = function keys() {
     for (const [text, command] of r.steps) add(text, ...[...command.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]));
   }
   for (const [title, texts] of require('../src/help.js').guide) add(title, ...texts);
+  add(...Object.values(require('../src/help.js').forWindows));
   for (const f of ['commands', 'linux', 'dev', 'engine', 'app']) {
     // Les commandes PowerShell, en pause, ne sont pas traduites.
     const code = read(`src/${f}.js`).replace(/const powershell = \[[\s\S]*?\n  \];/, '').replace(/^\s*\/\/.*$/gm, '');

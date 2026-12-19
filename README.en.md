@@ -15,7 +15,7 @@ It works without the internet and without artificial intelligence, and it never 
 - **Favorites**: save your own commands, with fields to fill in such as `ssh marie@{{server}}`.
 - **Warnings**: risky commands are flagged. The absence of a warning does not guarantee that a command is safe.
 
-The application adds two features that the web page does not have:
+The Linux application adds two features that the web page does not have:
 
 - **Manuals**: commands missing from the database are explained using the manuals installed on the computer.
 - **Keyboard shortcut** (GNOME): select a command in the terminal, then press Super+B. Turn it on in “Help”.
@@ -32,6 +32,12 @@ For Ubuntu 22.04 or later, or Debian 12 or later, on a 64-bit PC:
 ```bash
 sudo apt install ./bash-help_*_amd64.deb
 ```
+
+### Windows
+
+A portable exe is also available, for 64-bit Windows 10 or 11: download `bash-help-<version>.exe` from the [latest release](https://github.com/sebnoy/bash-help/releases/latest) and run it, with no installation.
+It helps you write **Linux** commands, to run in WSL or on a Linux server over SSH (no PowerShell commands).
+It has neither the manuals nor the keyboard shortcut. The exe is not signed: on first launch, Windows may show “Windows protected your PC”; click “More info”, then “Run anyway”. Check its checksum first against the release's `SHA256SUMS` file.
 
 ## Try it without installing
 
@@ -64,6 +70,17 @@ The package is created in `src-tauri/target/release/bundle/deb/`. To install it:
 
 ```bash
 sudo apt install ./src-tauri/target/release/bundle/deb/bash-help_*.deb
+```
+
+### Release packages (.deb and Windows exe)
+
+From Linux, `./compiler.sh` runs the tests, then creates the `.deb`, the Windows exe and their checksums in `livraison/` (`./compiler.sh linux` or `./compiler.sh windows` for only one of them).
+The exe is built for the `x86_64-pc-windows-msvc` target with [cargo-xwin](https://github.com/rust-cross/cargo-xwin):
+
+```bash
+rustup target add x86_64-pc-windows-msvc
+cargo install --locked cargo-xwin
+sudo apt install clang lld llvm
 ```
 
 ### Development

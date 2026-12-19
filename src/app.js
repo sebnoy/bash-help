@@ -5,6 +5,9 @@
   const { tr, lang } = globalThis.BashHelpI18n;
   const { categories } = globalThis.BashHelpData;
   const $ = (id) => document.getElementById(id);
+  // Sous Windows : ni manuels « man », ni lecture de la sélection, ni clic du milieu.
+  const windows = /Windows/.test(navigator.userAgent);
+  const linuxApp = Boolean(globalThis.__TAURI__) && !windows;
 
   // Les textes sont traduits, sauf le code. Un texte de l'utilisateur passe par raw().
   const raw = (text) => document.createTextNode(text);
@@ -227,12 +230,14 @@
   function renderExplanation() {
     const src = $('source').value;
     if (!src.trim()) {
-      $('result').replaceChildren(h('p', { className: 'hint' }, 'Depuis un terminal : sélectionnez la commande, puis faites un clic du milieu dans cette zone.'));
+      $('result').replaceChildren(h('p', { className: 'hint' }, windows
+        ? 'Depuis un terminal : copiez la commande, puis collez-la dans cette zone avec Ctrl+V.'
+        : 'Depuis un terminal : sélectionnez la commande, puis faites un clic du milieu dans cette zone.'));
       return;
     }
     const r = explain(src, 'bash');
     clearTimeout(manualTimer);
-    if (globalThis.__TAURI__) manualTimer = setTimeout(readManuals, 400, r, src); // attend la fin de la frappe
+    if (linuxApp) manualTimer = setTimeout(readManuals, 400, r, src); // attend la fin de la frappe
     $('result').replaceChildren(
       ...r.warnings.map(notice),
       h('div', { className: 'tools' }, saveButton(() => $('source').value.trim()), copyButton(() => $('source').value, $('source'))),
@@ -529,12 +534,13 @@
   }
 
   function renderGuide() {
-    const { guide, version } = globalThis.BashHelpGuide;
+    const { guide, version, forWindows } = globalThis.BashHelpGuide;
     const shortcut = h('div');
-    if (globalThis.__TAURI__) renderShortcut(shortcut);
+    if (linuxApp) renderShortcut(shortcut);
+    const local = (x) => (windows && Object.hasOwn(forWindows, x) ? forWindows[x] : x);
     $('help').replaceChildren(
-      ...guide.map(([title, texts], i) => h('details', { open: i === 0 }, h('summary', {}, title), texts.map((x) => h('p', {}, x)))),
-      ...(globalThis.__TAURI__ ? [h('details', {}, h('summary', {}, 'Raccourci clavier'), shortcut)] : []),
+      ...guide.map(([title, texts], i) => h('details', { open: i === 0 }, h('summary', {}, title), texts.map((x) => h('p', {}, local(x))))),
+      ...(linuxApp ? [h('details', {}, h('summary', {}, 'Raccourci clavier'), shortcut)] : []),
       h('h2', {}, 'À propos'),
       h('p', {}, `bash-help ${version}`, h('br'), 'Copyright © 2026 Sébastien N.', h('br'), 'Contact : ', h('code', {}, 'contact@cypherlux.com')),
       h('p', {}, 'Licence PolyForm Strict 1.0.0. En résumé : vous pouvez utiliser bash-help à des fins non commerciales, mais pas le distribuer ni le modifier. Seul le contrat ci-dessous fait foi.'),

@@ -1749,6 +1749,13 @@
     "session complète, comme -l": "full session, like -l",
     "section du manuel": "manual section",
     "dans le conteneur": "in the container",
+    // Windows
+    "bash-help vous aide à écrire et à comprendre des commandes Linux, à lancer dans WSL ou sur un serveur Linux par SSH. Il fonctionne sans internet et sans intelligence artificielle.": "bash-help helps you write and understand Linux commands, to run in WSL or on a Linux server over SSH. It works without internet and without artificial intelligence.",
+    "Il ne lance jamais vos commandes : vous les copiez, puis vous les collez vous-même dans le terminal avec Ctrl+V ou un clic droit.": "It never runs your commands: you copy them, then paste them into the terminal yourself with Ctrl+V or a right click.",
+    "Depuis un terminal, sélectionnez la commande, copiez-la (Ctrl+C ou clic droit), puis collez-la dans la zone de texte avec Ctrl+V.": "From a terminal, select the command, copy it (Ctrl+C or right click), then paste it into the text box with Ctrl+V.",
+    "Elles sont expliquées en partie seulement, et leurs risques ne sont pas vérifiés.": "They are only partly explained, and their risks are not checked.",
+    "Sous Linux, l'application lit en plus le manuel installé ; Windows n'en a pas.": "On Linux, the app also reads the installed manual; Windows has none.",
+    "Depuis un terminal : copiez la commande, puis collez-la dans cette zone avec Ctrl+V.": "From a terminal: copy the command, then paste it into this box with Ctrl+V.",
   };
   if (typeof module === 'object' && module.exports) module.exports = english;
   else root.BashHelpEnglish = english;

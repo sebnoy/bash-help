@@ -1,6 +1,6 @@
 // Contenu de l'onglet Aide : [titre, [paragraphes]].
 (function (root) {
-  const version = '0.5.0';
+  const version = '0.6.0';
   const guide = [
     ['À quoi sert bash-help ?', [
       'bash-help vous aide à écrire et à comprendre des commandes Linux. Il fonctionne sans internet et sans intelligence artificielle.',
@@ -34,7 +34,20 @@
       'La version ouverte dans un navigateur ne peut pas lire les manuels.',
     ]],
   ];
-  const api = { version, guide };
+  // Sous Windows (exe ou navigateur) : pas de clic du milieu, pas de manuels « man ».
+  const forWindows = {
+    'bash-help vous aide à écrire et à comprendre des commandes Linux. Il fonctionne sans internet et sans intelligence artificielle.':
+      'bash-help vous aide à écrire et à comprendre des commandes Linux, à lancer dans WSL ou sur un serveur Linux par SSH. Il fonctionne sans internet et sans intelligence artificielle.',
+    'Il ne lance jamais vos commandes : vous les copiez, puis vous les collez vous-même dans le terminal avec Ctrl+Maj+V.':
+      'Il ne lance jamais vos commandes : vous les copiez, puis vous les collez vous-même dans le terminal avec Ctrl+V ou un clic droit.',
+    'Depuis un terminal, le plus rapide est de sélectionner la commande, puis de faire un clic du milieu dans la zone de texte.':
+      'Depuis un terminal, sélectionnez la commande, copiez-la (Ctrl+C ou clic droit), puis collez-la dans la zone de texte avec Ctrl+V.',
+    'L\'application lit alors le manuel installé sur l\'ordinateur, souvent en anglais. Les risques de ces commandes ne sont pas vérifiés.':
+      'Elles sont expliquées en partie seulement, et leurs risques ne sont pas vérifiés.',
+    'La version ouverte dans un navigateur ne peut pas lire les manuels.':
+      'Sous Linux, l\'application lit en plus le manuel installé ; Windows n\'en a pas.',
+  };
+  const api = { version, guide, forWindows };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.BashHelpGuide = api;
 })(globalThis);

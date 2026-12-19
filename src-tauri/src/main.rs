@@ -6,6 +6,7 @@ mod linux;
 
 use std::fs::OpenOptions;
 use std::io::Write;
+#[cfg(target_os = "linux")]
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::webview::PageLoadEvent;
@@ -35,6 +36,7 @@ fn save_favorites(app: tauri::AppHandle, json: String) -> Result<String, String>
 }
 
 /// Un nom de manuel ordinaire : ni chemin, ni option.
+#[cfg(target_os = "linux")]
 fn is_page_name(name: &str) -> bool {
     name.len() < 80
         && name.starts_with(|c: char| c.is_ascii_alphanumeric())
@@ -42,6 +44,7 @@ fn is_page_name(name: &str) -> bool {
 }
 
 /// Renvoie le premier manuel trouvé (nom, texte). Lance seulement « man », jamais la commande.
+#[cfg(target_os = "linux")]
 #[tauri::command(async)]
 fn read_manual(pages: Vec<String>, lang: String) -> Option<(String, String)> {
     let locale = if lang == "fr" { "fr_FR.UTF-8" } else { "C.UTF-8" };
@@ -56,6 +59,14 @@ fn read_manual(pages: Vec<String>, lang: String) -> Option<(String, String)> {
         let text = String::from_utf8_lossy(&output.stdout).into_owned();
         (output.status.success() && !text.trim().is_empty()).then_some((page, text))
     })
+}
+
+/// Windows n'a pas de manuels « man » : rien à lire.
+#[cfg(not(target_os = "linux"))]
+#[tauri::command(async)]
+fn read_manual(pages: Vec<String>, lang: String) -> Option<(String, String)> {
+    let _ = (pages, lang);
+    None
 }
 
 /// « bash-help --selection » explique le texte sélectionné dans une autre fenêtre.
