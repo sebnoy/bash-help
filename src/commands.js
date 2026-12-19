@@ -13,7 +13,7 @@
 // option : attached (valeur facultative collée : -i.bak), tail (toujours en fin de commande), before (commande lancée avant),
 //          persist (ajoute aussi la commande à ~/.bashrc)
 // arg    : one (un seul champ dans le formulaire), remote (commande lancée ailleurs : true = par SSH,
-//   'exec' = dans un conteneur), raw (inséré sans guillemets),
+//   'exec' = dans un conteneur, 'local' = lancée ici : xargs, watch…), raw (inséré sans guillemets),
 //   assign (nom=valeur), expand ($VARIABLE reste active), script (la valeur « nom=commande » est aussi expliquée)
 // needs  : [{ any: [clés], when?: clé, msg }] : conditions pour que la commande soit complète
 (function (root) {

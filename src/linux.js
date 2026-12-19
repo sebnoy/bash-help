@@ -618,6 +618,365 @@
       [arg('names', 'Raccourcis', 'll', { ...must, many: true })], { man: 'bash', builtin: true }),
   ];
 
+  // ---------- Compléments 0.5 ----------
+
+  const runs = (label, placeholder) => arg('command', label, placeholder, { ...must, remote: 'local', raw: true });
+  const DD = { if: 'fichier ou disque lu', of: 'fichier ou disque écrit : son contenu est remplacé', bs: 'taille des blocs copiés en une fois', count: 'nombre de blocs à copier' };
+  const describeDd = (v) => {
+    if (v === 'status=progress') return 'affiche la progression';
+    if (/^conv=.*fsync/.test(v)) return 'écrit tout sur le disque avant de terminer';
+    return DD[v.split('=')[0]] || null;
+  };
+  const sums = (name, summary, extra = {}) => c(TEXT, name, summary, 'empreinte vérifier somme contrôle téléchargement iso intègre', [
+    o('-c --check', 'Vérifie les fichiers à partir d\'une liste d\'empreintes'),
+    o('--quiet', 'N\'affiche que les fichiers en erreur (avec -c)', hidden),
+  ], [arg('files', 'Fichiers', 'image.iso', many)], extra);
+  const compress = (name, summary, ext, options) => c(ARCHIVES, name, summary, `compresser décompresser ${ext} archive`, [
+    o('-d --decompress', 'Décompresse au lieu de compresser'),
+    o('-k --keep', 'Garde le fichier d\'origine'),
+    ...options,
+    o('-v --verbose', 'Affiche le détail'),
+  ], [arg('files', 'Fichiers', `journal.log${ext}`, { ...must, ...many })]);
+  const seven = (sub, summary, keywords, options, args) => c(ARCHIVES, `7z ${sub}`, summary, keywords, [
+    ...options, o('-y', 'Répond oui à toutes les questions'),
+  ], args, { exact: true, argsFirst: true, man: '7z' });
+  const sevenPassword = o('-p', 'Mot de passe (demandé ensuite si rien n\'est collé)', { attached: true });
+  const dnsServer = arg('server', 'Serveur DNS à interroger', '1.1.1.1');
+  const names = (label, placeholder) => arg('names', label, placeholder, { ...must, many: true });
+
+  files.push(
+    c(FILES, 'rmdir', 'Supprime des dossiers vides.', 'supprimer effacer dossier vide répertoire', [
+      o('-p --parents', 'Supprime aussi les dossiers parents devenus vides'),
+      o('-v --verbose', 'Affiche chaque dossier supprimé'),
+      o('--ignore-fail-on-non-empty', 'Ne signale pas les dossiers non vides', hidden),
+    ], [arg('dirs', 'Dossiers vides', 'archives-2024', { ...must, ...many })]),
+    c(FILES, 'stat', 'Affiche les détails d\'un fichier : taille, droits, dates.', 'informations détails date taille droits fichier', [
+      o('-c --format', 'Affiche seulement', val('format', '', { suggestions: [['%s', 'la taille en octets'], ['%y', 'la date de modification'], ['%U', 'le propriétaire'], ['%a', 'les droits en chiffres']] })),
+      o('-L --dereference', 'Suit les liens symboliques'),
+      o('-f --file-system', 'Informations sur le disque qui contient le fichier', hidden),
+      o('-t --terse', 'Affichage court', hidden),
+    ], [arg('files', 'Fichiers', 'photo.jpg', { ...must, ...many })]),
+    c(FILES, 'file', 'Indique le type réel d\'un fichier.', 'type format fichier quoi extension', [
+      o('-b --brief', 'Sans répéter le nom du fichier'),
+      o('-i --mime', 'Type MIME (image/png…)'),
+      o('-L --dereference', 'Suit les liens symboliques'),
+      o('-z --uncompress', 'Regarde dans les fichiers compressés', hidden),
+    ], [arg('files', 'Fichiers', 'document', { ...must, ...many })]),
+    c(FILES, 'tree', 'Affiche un dossier et son contenu en arbre.', 'arborescence arbre dossier contenu lister', [
+      o('-a', 'Montre aussi les fichiers cachés'),
+      o('-d', 'Seulement les dossiers'),
+      o('-L', 'Profondeur maximale', val('niveaux', '2')),
+      o('-h', 'Tailles lisibles'),
+      o('-I', 'Ignore ces fichiers', val('motif', 'node_modules')),
+      o('-f', 'Chemins complets', hidden),
+      o('--du', 'Taille de chaque dossier', hidden),
+    ], [arg('dir', 'Dossier (actuel par défaut)', 'projet', many)]),
+    c(FILES, 'basename', 'Garde seulement le nom d\'un chemin, sans les dossiers.', 'nom fichier chemin extension script', [
+      o('-s --suffix', 'Retire aussi cette fin', val('fin', '.txt')),
+      o('-a --multiple', 'Plusieurs chemins', hidden),
+    ], [arg('path', 'Chemin', '/home/marie/notes.txt', must), arg('suffix', 'Fin à retirer', '', { explainOnly: true })]),
+    c(FILES, 'dirname', 'Garde seulement le dossier d\'un chemin.', 'dossier parent chemin script', [],
+      [arg('paths', 'Chemins', '/home/marie/notes.txt', { ...must, many: true })]),
+    c(FILES, 'realpath', 'Affiche le chemin complet d\'un fichier.', 'chemin complet absolu lien', [
+      o('-e --canonicalize-existing', 'Erreur si le fichier n\'existe pas'),
+      o('-s --strip --no-symlinks', 'Sans suivre les liens symboliques'),
+      o('--relative-to', 'Chemin relatif à ce dossier', val('dossier', '~')),
+      o('-m --canonicalize-missing', 'Accepte un chemin qui n\'existe pas', hidden),
+    ], [arg('files', 'Fichiers', 'notes.txt', { ...must, many: true })]),
+    c(FILES, 'readlink', 'Affiche la cible d\'un lien symbolique.', 'lien symbolique cible pointe', [
+      o('-f --canonicalize', 'Chemin final complet, en suivant tous les liens'),
+      o('-e --canonicalize-existing', 'Comme -f, mais tout doit exister', hidden),
+      o('-n --no-newline', 'Sans retour à la ligne final', hidden),
+    ], [arg('files', 'Liens', '/usr/bin/python3', { ...must, many: true })]),
+    c(FILES, 'locate', 'Trouve vite un fichier par son nom (base mise à jour chaque jour, ou avec sudo updatedb).', 'chercher trouver fichier nom rapide', [
+      o('-i --ignore-case', 'Ignore les majuscules'),
+      o('-c --count', 'Compte seulement les résultats'),
+      o('-l --limit', 'Nombre maximal de résultats', val('nombre', '20')),
+      o('-b --basename', 'Cherche seulement dans le nom, pas dans les dossiers'),
+      o('-r --regexp', 'Expression régulière', { ...hidden, ...val('expression') }),
+    ], [arg('patterns', 'Nom ou partie du nom', 'facture', { ...must, many: true })], { aliases: ['plocate'] }),
+  );
+
+  text.push(
+    c(TEXT, 'xargs', 'Lance une commande sur chaque élément reçu (après « | »).', 'chaque élément boucle liste lancer find pipe', [
+      o('-n --max-args', 'Nombre d\'éléments par lancement', val('nombre', '1')),
+      o('-I', 'Remplace ce repère par l\'élément dans la commande', val('repère', '{}')),
+      o('-P --max-procs', 'Lancements en parallèle', val('nombre', '4')),
+      o('-0 --null', 'Éléments séparés par un caractère nul (avec find -print0)'),
+      o('-r --no-run-if-empty', 'Ne lance rien si rien n\'est reçu'),
+      o('-p --interactive', 'Demande avant chaque lancement'),
+      o('-t --verbose', 'Affiche chaque commande lancée'),
+      o('-d --delimiter', 'Caractère qui sépare les éléments', { ...hidden, ...val('caractère') }),
+      o('-L --max-lines', 'Nombre de lignes par lancement', { ...hidden, ...val('lignes') }),
+    ], [runs('Commande à lancer', 'rm')]),
+    c(TEXT, 'tr', 'Remplace ou supprime des caractères (après « | »).', 'remplacer caractère majuscule minuscule supprimer', [
+      o('-d --delete', 'Supprime ces caractères', { replaces: 'set2' }),
+      o('-s --squeeze-repeats', 'Réduit les répétitions à un seul caractère'),
+      o('-c -C --complement', 'Tous les caractères sauf ceux-ci', hidden),
+    ], [arg('set1', 'Caractères à remplacer', 'a-z', { ...must, suggestions: [['a-z', 'minuscules'], ['[:space:]', 'espaces']] }), arg('set2', 'Caractères de remplacement', 'A-Z')]),
+    c(TEXT, 'more', 'Affiche un fichier page par page (espace pour avancer, q pour quitter).', 'lire voir long fichier page', [],
+      [arg('files', 'Fichiers', 'journal.log', many)]),
+    c(TEXT, 'nl', 'Numérote les lignes d\'un fichier.', 'numéroter lignes numéros', [
+      o('-b --body-numbering', 'Lignes à numéroter', val('lignes', '', { choices: [['a', 'toutes'], ['t', 'seulement les non vides']] })),
+      o('-w --number-width', 'Largeur des numéros', { ...hidden, ...val('chiffres') }),
+    ], [arg('files', 'Fichiers', 'notes.txt', many)]),
+    c(TEXT, 'paste', 'Colle des fichiers côte à côte, ligne par ligne.', 'coller fusionner colonnes côte', [
+      o('-d --delimiters', 'Caractère placé entre les colonnes', val('caractère', ';')),
+      o('-s --serial', 'Met chaque fichier sur une seule ligne'),
+    ], [arg('files', 'Fichiers', 'noms.txt', { ...must, ...many })]),
+    c(TEXT, 'column', 'Aligne un texte en colonnes.', 'tableau aligner colonnes csv', [
+      o('-t --table', 'Présente en tableau'),
+      o('-s --separator', 'Caractère qui sépare les colonnes', val('caractère', ';')),
+      o('-o --output-separator', 'Séparateur à afficher', { ...hidden, ...val('texte') }),
+    ], [arg('files', 'Fichiers', 'liste.csv', many)]),
+    sums('sha256sum', 'Calcule l\'empreinte SHA-256 d\'un fichier, pour vérifier un téléchargement.'),
+    sums('md5sum', 'Calcule l\'empreinte MD5 d\'un fichier (contrôle rapide, pas une preuve contre la falsification).'),
+  );
+
+  archives.push(
+    compress('gzip', 'Compresse des fichiers en .gz (remplace l\'original).', '.gz', [
+      o('-r --recursive', 'Compresse aussi le contenu des dossiers'),
+      o('-l --list', 'Affiche le taux de compression'),
+      o('-9 --best', 'Compression maximale'),
+      o('-c --stdout', 'Écrit le résultat à l\'écran ou dans un fichier (avec >)', hidden),
+    ]),
+    c(ARCHIVES, 'gunzip', 'Décompresse des fichiers .gz.', 'décompresser extraire gz', [
+      o('-k --keep', 'Garde le fichier compressé'),
+      o('-l --list', 'Affiche le contenu sans décompresser'),
+      o('-c --stdout', 'Écrit le résultat à l\'écran ou dans un fichier (avec >)', hidden),
+    ], [arg('files', 'Fichiers', 'journal.log.gz', { ...must, ...many })]),
+    compress('xz', 'Compresse des fichiers en .xz, plus fort que gzip.', '.xz', [
+      o('-l --list', 'Affiche le taux de compression'),
+      o('-T --threads', 'Nombre de processeurs utilisés (0 = tous)', val('nombre', '0')),
+      o('-9', 'Compression maximale (plus lent)', hidden),
+    ]),
+    compress('bzip2', 'Compresse des fichiers en .bz2.', '.bz2', [o('-9 --best', 'Compression maximale', hidden)]),
+    seven('a', 'Crée une archive 7z (ou zip).', 'compresser archive 7zip créer', [sevenPassword], [
+      arg('archive', 'Archive à créer', 'photos.7z', must), arg('files', 'Fichiers à ajouter', 'photos', { ...must, ...many }),
+    ]),
+    seven('x', 'Extrait une archive 7z, zip, rar…', 'décompresser extraire 7zip rar', [
+      sevenPassword, o('-o', 'Dossier où extraire, collé : -ophotos', { ...hidden, attached: true }),
+    ], [arg('archive', 'Archive', 'photos.7z', must), arg('files', 'Fichiers à extraire (tous par défaut)', '', { many: true })]),
+    seven('l', 'Affiche le contenu d\'une archive 7z, zip, rar…', 'contenu lister archive 7zip', [], [arg('archive', 'Archive', 'photos.7z', must)]),
+  );
+
+  users.push(
+    c(USERS, 'whoami', 'Affiche votre nom d\'utilisateur.', 'qui suis-je utilisateur nom', []),
+    c(USERS, 'su', 'Devient un autre utilisateur (root par défaut), avec son mot de passe.', 'administrateur root changer utilisateur', [
+      o('-l --login', 'Session complète, comme une vraie connexion (aussi : su -)'),
+      o('-c --command', 'Lance seulement cette commande', { value: { label: 'commande', placeholder: 'whoami', script: true } }),
+      o('-s --shell', 'Shell à utiliser', { ...hidden, ...val('programme') }),
+    ], [arg('user', 'Utilisateur (root par défaut)', 'marie', { describe: (v) => (v === '-' ? 'session complète, comme -l' : null), many: true, one: true })]),
+    c(USERS, 'groups', 'Affiche les groupes d\'un utilisateur.', 'groupe utilisateur membre', [],
+      [arg('users', 'Utilisateurs (vous par défaut)', 'marie', { many: true })]),
+    c(USERS, 'chgrp', 'Change le groupe de fichiers.', 'groupe droits partager', [
+      o('-R --recursive', 'Applique aussi à tout le contenu des dossiers'),
+      o('-v --verbose', 'Affiche chaque fichier traité'),
+      o('-h --no-dereference', 'Change le lien lui-même, pas sa cible', hidden),
+      o('--reference', 'Copie le groupe de ce fichier', { ...hidden, ...val('fichier'), replaces: 'group' }),
+    ], [arg('group', 'Groupe', 'www-data', must), arg('files', 'Fichiers', 'site', { ...must, ...many })], {
+      sudo: true,
+      check: (x) => (x.has('-R') && broad(x.args('files'), BROAD_UNIX).length ? [danger('Changer le groupe d\'une cible aussi large peut rendre le système inutilisable.')] : []),
+    }),
+    c(USERS, 'useradd', 'Crée un utilisateur (outil de base : adduser est plus simple).', 'créer ajouter utilisateur compte', [
+      o('-m --create-home', 'Crée son dossier personnel'),
+      o('-s --shell', 'Shell de connexion', val('programme', '/bin/bash')),
+      o('-G --groups', 'Groupes supplémentaires', val('groupes', 'sudo')),
+      o('-c --comment', 'Nom complet', { ...hidden, ...val('nom') }),
+      o('-d --home-dir', 'Dossier personnel', { ...hidden, ...val('dossier') }),
+      o('-r --system', 'Compte système, pour un service', hidden),
+    ], [arg('user', 'Utilisateur', 'marie', must)], {
+      sudo: true,
+      check: (x) => (x.has('-m') || x.has('-r') ? [] : [warn('Sans -m, l\'utilisateur n\'aura pas de dossier personnel.')]),
+    }),
+    c(USERS, 'groupadd', 'Crée un groupe.', 'créer groupe', [o('-r --system', 'Groupe système', hidden)], [arg('group', 'Groupe', 'projet', must)], { sudo: true }),
+    c(USERS, 'umask', 'Affiche ou change les droits retirés aux nouveaux fichiers.', 'droits défaut nouveaux fichiers masque', [
+      o('-S', 'Affiche en lettres (u=rwx,g=rx,o=rx)'),
+      o('-p', 'Affiche sous forme de commande', hidden),
+    ], [arg('mode', 'Droits à retirer', '022', { suggestions: [['022', 'les autres peuvent lire'], ['077', 'personne d\'autre que vous']] })], { man: 'bash', builtin: true }),
+  );
+
+  system.push(
+    c(SYSTEM, 'uptime', 'Affiche depuis quand la machine tourne, et sa charge.', 'allumé depuis charge démarrage', [
+      o('-p --pretty', 'Durée lisible'),
+      o('-s --since', 'Date du démarrage'),
+    ]),
+    c(SYSTEM, 'dmesg', 'Affiche les messages du noyau (matériel, clés USB, erreurs).', 'noyau matériel usb erreurs démarrage', [
+      o('-H --human', 'Affichage lisible, page par page'),
+      o('-T --ctime', 'Heures lisibles'),
+      o('-w --follow', 'Affiche les nouveaux messages en direct (Ctrl+C pour arrêter)'),
+      o('-l --level', 'Gravité', val('gravité', '', { choices: [['err', 'erreurs'], ['warn', 'avertissements']] })),
+      o('-C --clear', 'Efface les messages', { ...hidden, warn: 'Les messages du noyau seront effacés.' }),
+    ], [], { sudo: true }),
+    c(SYSTEM, 'pgrep', 'Trouve le numéro d\'un programme à partir de son nom.', 'chercher processus numéro pid programme', [
+      o('-l --list-name', 'Affiche aussi le nom'),
+      o('-a --list-full', 'Affiche la commande complète'),
+      o('-f --full', 'Cherche dans toute la commande, pas seulement le nom'),
+      o('-x --exact', 'Nom exact'),
+      o('-u --euid', 'Seulement cet utilisateur', val('utilisateur', 'marie')),
+      o('-c --count', 'Compte seulement'),
+    ], [arg('pattern', 'Nom ou partie du nom', 'firefox', must)]),
+    c(SYSTEM, 'pkill', 'Arrête les programmes dont le nom correspond.', 'arrêter tuer fermer programme bloqué', [
+      o('-x --exact', 'Nom exact'),
+      o('-f --full', 'Cherche dans toute la commande, pas seulement le nom'),
+      o('-u --euid', 'Seulement cet utilisateur', val('utilisateur', 'marie')),
+      o('-e --echo', 'Affiche chaque programme arrêté'),
+      o('--signal', 'Signal envoyé', val('signal', '', { choices: [['TERM', 'demande l\'arrêt (par défaut)'], ['KILL', 'arrêt forcé immédiat'], ['HUP', 'recharge la configuration']] })),
+    ], [arg('pattern', 'Nom ou partie du nom', 'firefox', must)], {
+      check: (x) => (x.has('-x') ? [] : [warn('Tous les programmes dont le nom contient ce mot seront arrêtés. Vérifiez avec pgrep -l, ou ajoutez -x.')]),
+    }),
+    c(SYSTEM, 'htop', 'Affiche en direct les programmes, plus lisible que top (F10 pour quitter).', 'processeur mémoire lent processus', [
+      o('-u --user', 'Seulement cet utilisateur', val('utilisateur', 'marie')),
+      o('-t --tree', 'Affichage en arbre'),
+      o('-d --delay', 'Dixièmes de seconde entre deux mises à jour', { ...hidden, ...val('dixièmes') }),
+      o('-p --pid', 'Seulement ces numéros de processus', { ...hidden, ...val('PID') }),
+    ]),
+    c(SYSTEM, 'lscpu', 'Affiche les informations sur le processeur.', 'processeur cpu cœurs matériel', [o('-e --extended', 'Tableau par cœur', { attached: true })]),
+    c(SYSTEM, 'lsusb', 'Affiche les appareils USB branchés.', 'usb appareil matériel clé', [
+      o('-t --tree', 'Affichage en arbre'),
+      o('-v --verbose', 'Tous les détails'),
+    ]),
+    c(SYSTEM, 'lspci', 'Affiche les cartes de la machine (graphique, réseau, son).', 'carte graphique réseau matériel pilote', [
+      o('-k', 'Affiche le pilote utilisé'),
+      o('-v', 'Plus de détails'),
+      o('-nn', 'Ajoute les identifiants (pour chercher un pilote)', hidden),
+    ]),
+    c(SYSTEM, 'who', 'Affiche qui est connecté à la machine.', 'utilisateurs connectés session', [
+      o('-b --boot', 'Date du dernier démarrage', hidden),
+      o('-a --all', 'Toutes les informations', hidden),
+    ]),
+    c(SYSTEM, 'w', 'Affiche qui est connecté et ce qu\'il fait.', 'utilisateurs connectés session activité', [
+      o('-s --short', 'Affichage court'),
+      o('-h --no-header', 'Sans l\'en-tête', hidden),
+    ], [arg('user', 'Utilisateur', 'marie')]),
+    c(SYSTEM, 'watch', 'Relance une commande à intervalle régulier et affiche le résultat (Ctrl+C pour arrêter).', 'répéter surveiller actualiser direct', [
+      o('-n --interval', 'Secondes entre deux lancements', val('secondes', '2')),
+      o('-d --differences', 'Surligne ce qui change'),
+      o('-t --no-title', 'Sans l\'en-tête'),
+      o('-g --chgexit', 'S\'arrête quand le résultat change', hidden),
+    ], [runs('Commande à relancer', 'df -h')]),
+    c(SYSTEM, 'sleep', 'Attend un moment avant la suite.', 'attendre pause délai', [],
+      [arg('time', 'Durée', '5', { ...must, suggestions: [['5', '5 secondes'], ['2m', '2 minutes'], ['1h', '1 heure']] })]),
+    c(SYSTEM, 'nohup', 'Lance une commande qui continue après la fermeture du terminal (résultat dans nohup.out).', 'arrière-plan continuer fermer terminal', [],
+      [runs('Commande à lancer', './sauvegarde.sh')]),
+    c(SYSTEM, 'nice', 'Lance une commande en lui donnant moins de priorité.', 'priorité lent ralentir processeur', [
+      o('-n --adjustment', 'Priorité, de -20 (forte) à 19 (faible)', val('niveau', '10')),
+    ], [runs('Commande à lancer', 'tar -czf sauvegarde.tar.gz Documents')]),
+    c(SYSTEM, 'renice', 'Change la priorité d\'un programme déjà lancé.', 'priorité lent processus', [
+      o('-n --priority', 'Priorité, de -20 (forte) à 19 (faible)', val('niveau', '10')),
+      o('-p --pid', 'Les valeurs sont des numéros de processus (par défaut)', hidden),
+      o('-u --user', 'Les valeurs sont des utilisateurs', hidden),
+    ], [arg('ids', 'Numéros de processus', '1234', { ...must, many: true })]),
+    c(SYSTEM, 'jobs', 'Liste les commandes lancées en arrière-plan dans ce terminal.', 'arrière-plan tâches suspendues', [
+      o('-l', 'Affiche aussi les numéros de processus'),
+    ], [], { man: 'bash', builtin: true }),
+    c(SYSTEM, 'bg', 'Continue en arrière-plan une commande suspendue (Ctrl+Z).', 'arrière-plan reprendre suspendue', [],
+      [arg('job', 'Tâche (dernière par défaut)', '%1')], { man: 'bash', builtin: true }),
+    c(SYSTEM, 'fg', 'Ramène au premier plan une commande en arrière-plan.', 'premier plan reprendre suspendue', [],
+      [arg('job', 'Tâche (dernière par défaut)', '%1')], { man: 'bash', builtin: true }),
+    c(SYSTEM, 'hostnamectl status', 'Affiche le nom de la machine et la version du système.', 'nom machine système version', [], [],
+      { exact: true, bareAliases: ['hostnamectl'], man: 'hostnamectl' }),
+    c(SYSTEM, 'hostnamectl set-hostname', 'Change le nom de la machine, pour toujours.', 'nom machine renommer', [],
+      [arg('name', 'Nouveau nom', 'mon-serveur', must)], { exact: true, sudo: true, man: 'hostnamectl' }),
+    c(SYSTEM, 'timedatectl status', 'Affiche l\'heure, le fuseau horaire et la synchronisation.', 'heure fuseau horaire date ntp', [], [],
+      { exact: true, bareAliases: ['timedatectl'], man: 'timedatectl' }),
+    c(SYSTEM, 'timedatectl set-timezone', 'Change le fuseau horaire.', 'heure fuseau horaire', [],
+      [arg('zone', 'Fuseau horaire', 'Europe/Paris', must)], { exact: true, sudo: true, man: 'timedatectl' }),
+    c(SYSTEM, 'timedatectl list-timezones', 'Liste les fuseaux horaires.', 'fuseau horaire liste', [], [], { exact: true, man: 'timedatectl' }),
+    c(SYSTEM, 'blkid', 'Affiche l\'identifiant (UUID) et le type des disques.', 'uuid disque partition fstab', [],
+      [arg('devices', 'Disques', '/dev/sdb1', { many: true })], { sudo: true }),
+    c(SYSTEM, 'fdisk', 'Affiche ou modifie les partitions d\'un disque.', 'partition disque partitionner', [
+      o('-l --list', 'Affiche les partitions, sans rien modifier'),
+    ], [arg('device', 'Disque', '/dev/sdb', { many: true })], { sudo: true }),
+    c(SYSTEM, 'mkfs', 'Formate une partition : tout son contenu est effacé.', 'formater effacer partition clé usb', [
+      o('-t --type', 'Type de système de fichiers', val('type', '', { choices: [['ext4', 'Linux'], ['vfat', 'FAT32, lisible partout'], ['exfat', 'exFAT, gros fichiers']] })),
+    ], [arg('device', 'Partition', '/dev/sdb1', must)], { sudo: true }),
+    c(SYSTEM, 'fsck', 'Vérifie et répare une partition.', 'réparer vérifier disque erreurs partition', [
+      o('-N', 'Simulation : montre ce qui serait fait'),
+      o('-A', 'Toutes les partitions de /etc/fstab', hidden),
+    ], [arg('device', 'Partition', '/dev/sdb1', { many: true })], {
+      sudo: true, check: () => [warn('La partition doit être démontée avant (umount), sinon elle peut être abîmée.')],
+    }),
+    c(SYSTEM, 'dd', 'Copie octet par octet, par exemple une image sur une clé USB.', 'copier image iso clé usb disque graver', [], [
+      arg('ops', 'Réglages', 'if=image.iso', { ...must, many: true, assign: true, describe: describeDd, suggestions: [['if=image.iso', 'fichier lu'], ['of=/dev/sdX', 'clé ou disque écrit'], ['bs=4M', 'blocs de 4 Mo'], ['status=progress', 'progression']] }),
+    ], { sudo: true, noDash: true }),
+    c(SYSTEM, 'sync', 'Écrit sur les disques tout ce qui est en attente (avant de retirer une clé).', 'écrire disque clé usb retirer', []),
+    c(SYSTEM, 'type', 'Indique ce qu\'est une commande : programme, raccourci ou commande du shell.', 'commande quoi alias programme où', [
+      o('-a', 'Toutes les possibilités'),
+      o('-t', 'Un seul mot : alias, builtin, file…'),
+    ], [names('Commandes', 'ls')], { man: 'bash', builtin: true }),
+    c(SYSTEM, 'whereis', 'Trouve un programme, ses sources et son manuel.', 'où programme manuel chemin', [
+      o('-b', 'Seulement le programme'),
+      o('-m', 'Seulement le manuel'),
+    ], [names('Programmes', 'python3')]),
+    c(SYSTEM, 'man', 'Affiche le manuel d\'une commande (q pour quitter).', 'aide manuel documentation', [
+      o('-k --apropos', 'Cherche ce mot dans les descriptions', { replaces: 'pages' }),
+      o('-f --whatis', 'Description en une ligne', hidden),
+    ], [arg('pages', 'Commande', 'ls', { ...must, many: true, describe: (v) => (/^\d$/.test(v) ? 'section du manuel' : null) })]),
+  );
+
+  vars.push(
+    c(VARS, 'env', 'Affiche les variables, ou lance une commande avec d\'autres valeurs.', 'variables environnement lancer', [
+      o('-i --ignore-environment', 'Part d\'un environnement vide'),
+      o('-u --unset', 'Retire cette variable', val('variable', 'LANG')),
+    ], [arg('vars', 'NOM=valeur, puis la commande', 'LANG=C', { many: true, assign: true })], { runs: true }),
+    c(VARS, 'printenv', 'Affiche les variables d\'environnement.', 'variables environnement afficher valeur', [],
+      [arg('names', 'Variables', 'PATH', { many: true })]),
+    c(VARS, 'unset', 'Supprime une variable de ce terminal.', 'variable supprimer effacer', [
+      o('-v', 'Les noms sont des variables (par défaut)', hidden), o('-f', 'Les noms sont des fonctions', hidden),
+    ], [names('Variables', 'MODE')], { man: 'bash', builtin: true }),
+  );
+
+  network.push(
+    c(NETWORK, 'ip neigh show', 'Affiche les machines vues sur le réseau local (table ARP).', 'arp voisins réseau local mac', ipOptions.filter((x) => x.flags[0] !== '-br'), [],
+      { exact: true, preSub: true, aliases: ['ip n show', 'ip neighbour show'], bareAliases: ['ip n', 'ip neigh', 'ip neighbour'], man: 'ip ip-neighbour' }),
+    c(NETWORK, 'traceroute', 'Affiche le chemin jusqu\'à une machine.', 'chemin route lenteur tracepath', [
+      o('-n', 'Adresses IP sans les noms'),
+      o('-m', 'Nombre maximal d\'étapes', val('étapes', '20')),
+      o('-I --icmp', 'Utilise ICMP, comme ping'),
+      o('-T --tcp', 'Utilise TCP (passe mieux certains pare-feu)', hidden),
+    ], [host()]),
+    c(NETWORK, 'nslookup', 'Interroge le DNS : quelle adresse pour ce nom ?', 'dns domaine nom adresse dig', [], [host('Nom de domaine'), dnsServer]),
+    c(NETWORK, 'host', 'Interroge le DNS, en une ligne.', 'dns domaine nom adresse dig', [
+      o('-t', 'Type d\'information', val('type', '', { choices: [['A', 'adresse IPv4'], ['AAAA', 'adresse IPv6'], ['MX', 'serveurs de messagerie'], ['TXT', 'textes']] })),
+      o('-a', 'Toutes les informations', hidden),
+    ], [host('Nom de domaine ou adresse IP'), dnsServer]),
+    c(NETWORK, 'nc', 'Teste si un port répond, ou échange du texte par le réseau.', 'netcat port tester ouvert connexion', [
+      o('-z', 'Teste seulement le port, sans envoyer de données'),
+      o('-v', 'Affiche le résultat'),
+      o('-w', 'Secondes d\'attente maximale', val('secondes', '3')),
+      o('-u', 'UDP au lieu de TCP'),
+      o('-l', 'Attend une connexion sur ce port', { warn: 'Le port sera ouvert à toutes les machines qui peuvent joindre celle-ci.' }),
+    ], [arg('host', 'Machine', 'example.com'), arg('port', 'Port', '443', { many: true })], { aliases: ['netcat'] }),
+  );
+
+  ssh.push(
+    c(SSH, 'sftp', 'Ouvre une session de transfert de fichiers avec une autre machine (get, put, exit).', 'transférer envoyer télécharger fichier distance ssh ftp', [
+      o('-P', 'Port', val('port', '22')),
+      identity,
+      o('-r', 'Transfère les dossiers avec tout leur contenu', hidden),
+    ], [arg('host', 'Utilisateur et machine', 'marie@192.168.1.10', must)]),
+  );
+
+  services.push(
+    c(SERVICES, 'systemctl daemon-reload', 'Relit les fichiers de services après une modification.', 'recharger service modifié unit', [o('--user', 'Services de votre session', hidden)], [],
+      { exact: true, sudo: true, man: 'systemctl' }),
+    c(SERVICES, 'systemctl list-units', 'Liste les services et leur état.', 'liste services état échoué', [
+      o('--type', 'Type', val('type', '', { choices: [['service', 'services'], ['timer', 'minuteries']] })),
+      o('--failed', 'Seulement ceux en échec'),
+      o('--all', 'Inclut les inactifs'),
+      o('--state', 'État', { ...hidden, ...val('état') }),
+      o('--user', 'Services de votre session', hidden),
+    ], [], { exact: true, man: 'systemctl' }),
+    c(SERVICES, 'systemctl is-active', 'Dit si un service tourne (active) ou non.', 'service état fonctionne script', [o('-q --quiet', 'N\'affiche rien, pour un script'), o('--user', 'Services de votre session', hidden)],
+      [unit(must)], { exact: true, man: 'systemctl' }),
+  );
+
+  packages.push(
+    c(PACKAGES, 'apt show', 'Affiche la description d\'un logiciel.', 'détails description version paquet informations', [],
+      [pkg('Logiciels')], { aliases: ['apt-cache show'], man: 'apt apt-cache' }),
+  );
+
   data.commands.push(...vars, ...files, ...text, ...archives, ...users, ...packages, ...network, ...firewall, ...ssh, ...services, ...system);
   data.categories = [FILES, TEXT, PACKAGES, NETWORK, FIREWALL, SSH, SERVICES, SYSTEM, USERS, ARCHIVES, VARS];
   if (typeof module === 'object' && module.exports) module.exports = data;

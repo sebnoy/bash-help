@@ -112,6 +112,21 @@ test('git et docker', () => {
   assert.equal(build(cmd('docker exec'), { '-i': true, '-t': true, container: 'web', command: 'ls -l /data' }).text, 'docker exec -it web ls -l /data');
 });
 
+test('commandes ajoutées en 0.5 : rmdir, xargs, watch, dd…', () => {
+  for (const s of [
+    'rmdir -p a/b/c', 'stat -c %s photo.jpg', 'find . -print0 | xargs -0 rm -f', 'xargs -I {} cp {} sauvegarde/', 'watch -n 2 df -h', "watch -d 'ls -l /tmp'",
+    'nice -n 10 tar -czf a.tgz Documents', 'env LANG=C ls -l', 'sudo fdisk -l', 'pkill -x firefox', 'su -c whoami', '7z x photos.7z -ophotos', 'ip neigh', 'hostnamectl',
+    'sudo timedatectl set-timezone Europe/Paris', 'systemctl list-units --failed', 'git tag -a v1.0 -m "Version 1"', 'docker cp web:/a.log .', 'apt-cache show vlc', 'man 5 crontab',
+  ]) assert.equal(explain(s, 'bash').complete, true, `${s} ${JSON.stringify(explain(s, 'bash').parts)}`);
+  for (const s of ['find . | xargs rm -rf', 'watch rm -rf /', 'nohup rm -rf ~', 'sudo dd if=a.iso of=/dev/sdb', 'sudo mkfs -t ext4 /dev/sdb1', 'sudo chgrp -R www-data /']) assert.ok(dangerous(s, 'bash'), s);
+  for (const s of ['sudo fdisk -l', 'rmdir vieux']) assert.ok(!dangerous(s, 'bash'), s);
+  assert.ok(explain('pkill firefox', 'bash').warnings.length);
+  assert.equal(first('watch -n 2 df -h').nested[0].parts[0].name, 'df');
+  assert.match(descOf('sudo dd if=a.iso of=/dev/sdb', 'of=/dev/sdb'), /remplacé/);
+  assert.equal(build(cmd('watch'), { '-n': '2', command: 'df -h' }).text, 'watch -n 2 df -h');
+  assert.equal(build(cmd('7z a'), { archive: 'a.7z', files: ['photos'], '-p': true, '-y': true }).text, '7z a a.7z photos -p -y');
+});
+
 test('tâches planifiées', () => {
   const when = (s) => explain(`${s} /bin/ls`, 'bash').parts[0].summary;
   assert.equal(when('0 3 * * *'), 'Tous les jours, à 3 h 00');

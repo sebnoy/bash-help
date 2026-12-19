@@ -159,8 +159,6 @@
   // Commandes qui en lancent une autre ; `takes` : leurs options suivies d'une valeur.
   const WRAPPERS = {
     sudo: { desc: 'Lance la suite avec les droits d\'administrateur', takes: /^-[ugpCDhRrTt]$/ },
-    xargs: { desc: 'Lance la suite sur chaque élément reçu', takes: /^-[nIPLdsEa]$/ },
-    nohup: { desc: 'La commande continue même si le terminal est fermé', takes: /^$/ },
     time: { desc: 'Mesure la durée de la commande', takes: /^-[fo]$/ },
   };
   const DISK_TOOLS = /^(\/(usr\/)?s?bin\/)?(dd|mkfs(\.\w+)?|fdisk|sfdisk|parted|wipefs|shred)$/;
@@ -304,6 +302,16 @@
         else absorb(out, parseCommand(inner, 'bash'), 'Dans le conteneur');
         break;
       }
+      if (roleNow && roleNow.remote === 'local' && !exact && !/^-./.test(v)) { // xargs, nohup, watch… : commande lancée ici
+        const inner = words.slice(i);
+        const command = inner.map((x) => x.raw).join(' ');
+        out.inner = inner;
+        ctx.addArg(roleNow.name, command);
+        items.push({ raw: command, desc: roleNow.label });
+        // watch 'df -h' : la commande tient dans un seul mot entre guillemets.
+        absorb(out, inner.length === 1 && /\s/.test(v) ? explain(v, 'bash') : parseCommand(inner, 'bash'), 'Commande lancée');
+        break;
+      }
       if (roleNow && roleNow.remote && !exact && !/^-./.test(v)) {
         items.push({ raw: words.slice(i).map((x) => x.raw).join(' '), desc: roleNow.label });
         out.inner = words.slice(i);
@@ -346,8 +354,10 @@
         const option = eq > 0 && find(v.slice(0, eq));
         if (option && (option.value || option.attached)) add(option, w.raw, v.slice(eq + 1));
         else unknown(w.raw);
-      } else if (cmd.exact) {
-        unknown(w.raw);
+      } else if (cmd.exact) { // pas d'options groupées, mais une valeur collée reste possible : 7z x a.7z -ophotos
+        const option = find(v.slice(0, 2));
+        if (option && option.attached) add(option, w.raw, v.slice(2));
+        else unknown(w.raw);
       } else { // options courtes groupées : -xzf
         for (let j = 1; j < v.length; j++) {
           const flag = '-' + v[j];
@@ -476,7 +486,7 @@
     out.name = head.value;
     const found = shell === 'bash' && lookupBash(head.value, rest);
     const cmd = shell === 'bash' ? found && found.cmd : psByName.get(head.value.toLowerCase());
-    if (shell === 'bash' && DISK_TOOLS.test(head.value)) out.warnings.push({ level: 'danger', text: tr`${head.value} peut effacer un disque entier.` });
+    if (shell === 'bash' && DISK_TOOLS.test(head.value) && !(/fdisk$/.test(head.value) && rest.some((w) => /^(-l|--list)$/.test(w.value)))) out.warnings.push({ level: 'danger', text: tr`${head.value} peut effacer un disque entier.` });
     if (shell === 'bash' && (!cmd || cmd.fromManual)) {
       // Commande mal connue : une commande dangereuse peut se trouver dans ses arguments.
       rest.forEach((w, k) => {

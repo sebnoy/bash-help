@@ -7,7 +7,7 @@ Il fonctionne sans internet et sans intelligence artificielle, et ne lance jamai
 
 ## Fonctions
 
-- **Construire une commande** : cherchez ce que vous voulez faire (« copier », « ouvrir un port »), remplissez les champs, copiez le résultat. La base contient 160 commandes : fichiers, texte, réseau, pare-feu, SSH, mises à jour, Git, Docker, tâches planifiées…
+- **Construire une commande** : cherchez ce que vous voulez faire (« copier », « ouvrir un port »), remplissez les champs, copiez le résultat. La base contient 240 commandes : fichiers, texte, réseau, pare-feu, SSH, mises à jour, Git, Docker, tâches planifiées…
 - **Comprendre une commande** : collez-la, et chaque partie est expliquée, y compris les enchaînements (`|`, `&&`, `sudo`, `ssh`…).
 - **Aide pendant la frappe** : les commandes et options possibles s'affichent avec leur explication.
 - **Modifier** : rouvrez une commande existante dans un formulaire déjà rempli.

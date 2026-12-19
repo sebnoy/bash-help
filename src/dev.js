@@ -265,6 +265,38 @@
     o('-l --login', 'Charge la configuration de connexion', hidden),
   ], [arg('script', 'Script', 'script.sh'), arg('args', 'Valeurs transmises au script', '', { many: true, one: true })], { aliases: ['sh'] });
 
+  gitCommands.push(
+    git('tag', 'Liste les étiquettes, ou en pose une sur un commit (v1.0…).', 'étiquette version marquer publier release', [
+      o('-a --annotate', 'Étiquette complète, avec auteur et date'),
+      o('-m', 'Message (avec -a)', val('message', 'Version 1.0')),
+      o('-l --list', 'Liste les étiquettes', { replaces: 'name' }),
+      o('-d --delete', 'Supprime l\'étiquette', hidden),
+    ], [arg('name', 'Étiquette', 'v1.0'), arg('commit', 'Commit (le dernier par défaut)', 'HEAD')]),
+    git('show', 'Affiche un commit et ses changements.', 'voir commit détails changements', [
+      o('--stat', 'Seulement la liste des fichiers modifiés', { group: 'detail' }),
+      o('--name-only', 'Seulement les noms des fichiers', { group: 'detail' }),
+    ], [arg('commit', 'Commit (le dernier par défaut)', 'HEAD', list)]),
+    git('cherry-pick', 'Recopie un commit d\'une autre branche ici.', 'recopier commit appliquer branche', [
+      o('-x', 'Note l\'origine dans le message'),
+      o('-n --no-commit', 'Applique sans créer le commit', hidden),
+      o('--continue', 'Continue après un conflit', { group: 'suite', replaces: 'commits' }),
+      o('--abort', 'Annule l\'opération en cours', { group: 'suite', replaces: 'commits' }),
+    ], [arg('commits', 'Commits', 'a1b2c3d', { ...must, ...list })]),
+  );
+
+  const inContainer = (v) => (/^[\w.-]+:/.test(v) ? 'dans le conteneur' : null);
+  dockerCommands.push(
+    docker('inspect', 'Affiche tous les réglages d\'un conteneur ou d\'une image.', 'détails réglages adresse ip conteneur', [
+      o('-f --format', 'Affiche seulement', { ...hidden, ...val('modèle') }),
+    ], [arg('names', 'Conteneurs ou images', 'web', { ...must, ...list })]),
+    docker('cp', 'Copie des fichiers entre la machine et un conteneur.', 'copier fichier conteneur transférer', [
+      o('-a --archive', 'Conserve propriétaire et droits', hidden),
+    ], [
+      arg('source', 'Source (conteneur:chemin pour le conteneur)', 'web:/var/log/app.log', { ...must, describe: inContainer }),
+      arg('dest', 'Destination', '.', { ...must, describe: inContainer }),
+    ]),
+  );
+
   data.commands.push(...gitCommands, ...dockerCommands, ...cronCommands, shell);
   data.categories.push(GIT, DOCKER, CRON);
   data.cronNames = { MONTHS, DAYS };

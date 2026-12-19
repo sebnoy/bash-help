@@ -7,7 +7,7 @@ It works without the internet and without artificial intelligence, and it never 
 
 ## Features
 
-- **Build a command**: search for what you want to do (“copy”, “open port”), fill in the fields, copy the result. The database contains 160 commands: files, text, network, firewall, SSH, updates, Git, Docker, scheduled tasks…
+- **Build a command**: search for what you want to do (“copy”, “open port”), fill in the fields, copy the result. The database contains 240 commands: files, text, network, firewall, SSH, updates, Git, Docker, scheduled tasks…
 - **Understand a command**: paste it, and each part is explained, including chained commands (`|`, `&&`, `sudo`, `ssh`…).
 - **Help while typing**: possible commands and options are shown with their explanation.
 - **Edit**: reopen an existing command in a form that is already filled in.

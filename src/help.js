@@ -1,6 +1,6 @@
 // Contenu de l'onglet Aide : [titre, [paragraphes]].
 (function (root) {
-  const version = '0.4.0';
+  const version = '0.5.0';
   const guide = [
     ['À quoi sert bash-help ?', [
       'bash-help vous aide à écrire et à comprendre des commandes Linux. Il fonctionne sans internet et sans intelligence artificielle.',
